@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Array Sorter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h4 {
+            color: #333;
+            border-bottom: 2px solid #007acc;
+            padding-bottom: 10px;
+        }
+        #result {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        .url-example {
+            margin-top: 30px;
+            padding: 10px;
+            background: #e8f4fc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h4>laktionovaea</h4>
+    
+    <div id="result">
+        Ожидание данных...
+    </div>
+    
+    <div class="url-example">
+        <p><strong>Примеры использования:</strong></p>
+        <p>Добавьте массив в URL после знака ?</p>
+        <ul>
+            <li><code>?[55,33,44]</code> → отсортирует как [33,44,55]</li>
+            <li><code>?[10,2,8,4,6]</code> → отсортирует как [2,4,6,8,10]</li>
+            <li><code>?[100,50,75,25]</code> → отсортирует как [25,50,75,100]</li>
+        </ul>
+    </div>
+
+    <script>
+        // Немедленно выполняемая функция
+        (function() {
+            // Устанавливаем логин в заголовок h4
+            const h4Element = document.querySelector('h4');
+            if (h4Element) {
+                h4Element.textContent = 'laktionovaea';
+            }
+            
+            // Получаем текущий URL
+            const currentUrl = window.location.href;
+            
+            // Находим позицию знака вопроса
+            const questionMarkIndex = currentUrl.indexOf('?');
+            
+            // Если есть знак вопроса в URL
+            if (questionMarkIndex !== -1) {
+                // Извлекаем строку после знака вопроса
+                const arrayString = currentUrl.substring(questionMarkIndex + 1);
+                
+                try {
+                    // Пытаемся распарсить как JSON
+                    const parsedArray = JSON.parse(arrayString);
+                    
+                    // Проверяем, что это действительно массив
+                    if (Array.isArray(parsedArray)) {
+                        // Преобразуем элементы в числа и фильтруем не-числа
+                        const numberArray = parsedArray
+                            .map(item => Number(item))
+                            .filter(item => !isNaN(item));
+                        
+                        // Сортируем по возрастанию
+                        const sortedArray = numberArray.sort((a, b) => a - b);
+                        
+                        // Устанавливаем заголовок окна
+                        document.title = sortedArray.toString();
+                        
+                        // Отображаем результат
+                        const resultElement = document.getElementById('result');
+                        if (resultElement) {
+                            resultElement.innerHTML = 
+                                '<strong>Исходный массив:</strong> [' + parsedArray.join(', ') + ']<br>' +
+                                '<strong>Отсортированный массив:</strong> [' + sortedArray.join(', ') + ']<br>' +
+                                '<strong>Заголовок окна установлен в:</strong> "' + sortedArray.toString() + '"';
+                        }
+                    } else {
+                        // Если это не массив
+                        document.title = 'Ошибка: не массив';
+                        const resultElement = document.getElementById('result');
+                        if (resultElement) {
+                            resultElement.textContent = 'Ошибка: параметр должен быть массивом в формате [числа]';
+                        }
+                    }
+                } catch (error) {
+                    // Обработка ошибок парсинга
+                    document.title = 'Ошибка парсинга';
+                    const resultElement = document.getElementById('result');
+                    if (resultElement) {
+                        resultElement.textContent = 'Ошибка: некорректный формат массива. Используйте формат: ?[число1,число2,...]';
+                    }
+                }
+            } else {
+                // Если нет массива в URL
+                document.title = 'Array Sorter - добавьте массив';
+                const resultElement = document.getElementById('result');
+                if (resultElement) {
+                    resultElement.textContent = 'Добавьте массив чисел в URL после знака вопроса (?) в формате: ?[числа]';
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
